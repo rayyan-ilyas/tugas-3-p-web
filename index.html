@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Dashboard - Autentikasi & Database</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .secondary-btn {
+            background: #f0f0f0;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .secondary-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .response {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .response.success {
+            border-left-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .response.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .response.info {
+            border-left-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-badge.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .user-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info strong {
+            color: #667eea;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .user-actions button {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            width: auto;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .stat-box h3 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: auto;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .alert.info {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            color: #1e40af;
+        }
+
+        .alert.success {
+            background: #ecfdf5;
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+
+        .alert.error {
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .token-display {
+            background: #f3f4f6;
+            padding: 12px;
+            border-radius: 6px;
+            word-break: break-all;
+            font-size: 0.85em;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .copy-btn {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+            width: auto;
+            margin-top: 5px;
+        }
+
+        .copy-btn:hover {
+            background: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 API Dashboard</h1>
+            <p>Sistem Autentikasi & Manajemen Database</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-box">
+                <h3 id="totalUsers">0</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="serverStatus">?</h3>
+                <p>Server Status</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="dbStatus">?</h3>
+                <p>Database</p>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Register Card -->
+            <div class="card">
+                <h2>📝 Daftar Akun</h2>
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="regUsername" placeholder="Masukkan username">
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="regEmail" placeholder="Masukkan email">
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="regPassword" placeholder="Minimal 8 karakter">
+                </div>
+                <button onclick="register()">Daftar</button>
+                <div id="registerResponse"></div>
+            </div>
+
+            <!-- Login Card -->
+            <div class="card">
+                <h2>🔑 Login</h2>
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="loginUsername" placeholder="Masukkan username">
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="loginPassword" placeholder="Masukkan password">
+                </div>
+                <button onclick="login()">Login</button>
+                <div id="loginResponse"></div>
+                <div id="tokenDisplay" style="display: none; margin-top: 10px;">
+                    <strong>Token Anda:</strong>
+                    <div class="token-display" id="tokenValue"></div>
+                    <button class="copy-btn" onclick="copyToken()">📋 Copy Token</button>
+                </div>
+            </div>
+
+            <!-- User Profile Card -->
+            <div class="card">
+                <h2>👤 Profil User</h2>
+                <div class="form-group">
+                    <label>User ID:</label>
+                    <input type="text" id="userId" placeholder="Masukkan ID user">
+                </div>
+                <button onclick="getProfile()">Lihat Profil</button>
+                <button class="secondary-btn" onclick="document.getElementById('userId').value = localStorage.getItem('currentUserId') || ''">Profil Saya</button>
+                <div id="profileResponse"></div>
+            </div>
+
+            <!-- Update User Card -->
+            <div class="card">
+                <h2>✏️ Edit Profil</h2>
+                <div class="form-group">
+                    <label>Email Baru:</label>
+                    <input type="email" id="newEmail" placeholder="Masukkan email baru">
+                </div>
+                <div class="form-group">
+                    <label>Password (optional):</label>
+                    <input type="password" id="newPassword" placeholder="Kosongkan jika tidak ingin ubah">
+                </div>
+                <button onclick="updateProfile()">Update Profil</button>
+                <div id="updateResponse"></div>
+            </div>
+
+            <!-- Manage Users Card (Admin) -->
+            <div class="card">
+                <h2>👥 Kelola Users</h2>
+                <div class="form-group">
+                    <label>Admin Token (jika ada):</label>
+                    <input type="text" id="adminToken" placeholder="Paste admin token di sini">
+                </div>
+                <button onclick="getAllUsers()">Lihat Semua Users</button>
+                <button class="secondary-btn" onclick="deleteUser()">Hapus User</button>
+                <div id="usersResponse"></div>
+            </div>
+
+            <!-- API Info Card -->
+            <div class="card">
+                <h2>ℹ️ Informasi API</h2>
+                <div class="alert info">
+                    <strong>Base URL:</strong> http://localhost:5000<br>
+                    <strong>Database:</strong> SQLite (users.db)<br>
+                    <strong>Auth:</strong> JWT Token<br>
+                    <strong>Password Hash:</strong> bcrypt
+                </div>
+                <button onclick="checkServerStatus()">Check Server Status</button>
+                <div id="infoResponse"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        let currentToken = localStorage.getItem('token') || '';
+        let currentUserId = localStorage.getItem('currentUserId') || '';
+
+        // Load token from localStorage on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            if (currentToken) {
+                document.getElementById('tokenDisplay').style.display = 'block';
+                document.getElementById('tokenValue').textContent = currentToken;
+            }
+            checkServerStatus();
+            updateStats();
+        });
+
+        async function makeRequest(endpoint, method = 'GET', data = null, useToken = true) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+
+                if (useToken && currentToken) {
+                    options.headers['Authorization'] = `Bearer ${currentToken}`;
+                }
+
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(API_URL + endpoint, options);
+                const result = await response.json();
+
+                return {
+                    status: response.status,
+                    data: result,
+                    ok: response.ok
+                };
+            } catch (error) {
+                return {
+                    status: 0,
+                    data: { error: error.message },
+                    ok: false
+                };
+            }
+        }
+
+        function showResponse(elementId, status, data, success = null) {
+            const element = document.getElementById(elementId);
+            const isSuccess = success !== null ? success : status >= 200 && status < 300;
+            const className = isSuccess ? 'success' : 'error';
+            
+            let html = `<div class="response ${className}">`;
+            html += `<strong>Status: ${status}</strong><br>`;
+            html += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            html += `</div>`;
+            
+            element.innerHTML = html;
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            if (!username || !email || !password) {
+                showResponse('registerResponse', 0, { error: 'Semua field harus diisi' }, false);
+                return;
+            }
+
+            const result = await makeRequest('/api/register', 'POST', { username, email, password }, false);
+            showResponse('registerResponse', result.status, result.data, result.ok);
+
+            if (result.ok) {
+                document.getElementById('regUsername').value = '';
+                document.getElementById('regEmail').value = '';
+                document.getElementById('regPassword').value = '';
+                updateStats();
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showResponse('loginResponse', 0, { error: 'Username dan password harus diisi' }, false);
+                return;
+            }
+
+            const result = await makeRequest('/api/login', 'POST', { username, password }, false);
+            showResponse('loginResponse', result.status, result.data, result.ok);
+
+            if (result.ok) {
+                currentToken = result.data.access_token;
+                currentUserId = result.data.user_info.user_id;
+                localStorage.setItem('token', currentToken);
+                localStorage.setItem('currentUserId', currentUserId);
+                
+                document.getElementById('tokenDisplay').style.display = 'block';
+                document.getElementById('tokenValue').textContent = currentToken;
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+                updateStats();
+            }
+        }
+
+        function copyToken() {
+            const token = currentToken;
+            navigator.clipboard.writeText(token).then(() => {
+                alert('Token copied to clipboard!');
+            });
+        }
+
+        async function getProfile() {
+            const userId = document.getElementById('userId').value || currentUserId;
+
+            if (!userId) {
+                showResponse('profileResponse', 0, { error: 'User ID harus diisi atau login terlebih dahulu' }, false);
+                return;
+            }
+
+            const result = await makeRequest(`/api/users/${userId}`, 'GET');
+            showResponse('profileResponse', result.status, result.data, result.ok);
+        }
+
+        async function updateProfile() {
+            const newEmail = document.getElementById('newEmail').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            if (!newEmail && !newPassword) {
+                showResponse('updateResponse', 0, { error: 'Minimal satu field harus diisi' }, false);
+                return;
+            }
+
+            const data = {};
+            if (newEmail) data.email = newEmail;
+            if (newPassword) data.password = newPassword;
+
+            const userId = currentUserId;
+            if (!userId) {
+                showResponse('updateResponse', 0, { error: 'Silakan login terlebih dahulu' }, false);
+                return;
+            }
+
+            const result = await makeRequest(`/api/users/${userId}`, 'PUT', data);
+            showResponse('updateResponse', result.status, result.data, result.ok);
+
+            if (result.ok) {
+                document.getElementById('newEmail').value = '';
+                document.getElementById('newPassword').value = '';
+            }
+        }
+
+        async function getAllUsers() {
+            const result = await makeRequest('/api/users', 'GET');
+            
+            if (result.ok && Array.isArray(result.data)) {
+                let html = '<div class="user-list">';
+                result.data.forEach(user => {
+                    html += `<div class="user-item">
+                        <div class="user-info">
+                            <strong>${user.username}</strong><br>
+                            📧 ${user.email}<br>
+                            <small>ID: ${user.id} | Role: ${user.role}</small>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+                document.getElementById('usersResponse').innerHTML = html;
+            } else {
+                showResponse('usersResponse', result.status, result.data, result.ok);
+            }
+        }
+
+        async function deleteUser() {
+            const userId = prompt('Masukkan ID user yang ingin dihapus:');
+            if (!userId) return;
+
+            const result = await makeRequest(`/api/users/${userId}`, 'DELETE');
+            showResponse('usersResponse', result.status, result.data, result.ok);
+
+            if (result.ok) {
+                updateStats();
+            }
+        }
+
+        async function checkServerStatus() {
+            const result = await makeRequest('/', 'GET', null, false);
+            
+            if (result.ok) {
+                document.getElementById('serverStatus').textContent = '✓ Online';
+                document.getElementById('dbStatus').textContent = 'Active';
+            } else {
+                document.getElementById('serverStatus').textContent = '✗ Offline';
+                document.getElementById('dbStatus').textContent = 'Error';
+            }
+
+            showResponse('infoResponse', result.status, result.data, result.ok);
+        }
+
+        async function updateStats() {
+            // Get total users
+            const result = await makeRequest('/api/users', 'GET');
+            if (result.ok && Array.isArray(result.data)) {
+                document.getElementById('totalUsers').textContent = result.data.length;
+            }
+        }
+
+        // Auto-update stats every 30 seconds
+        setInterval(updateStats, 30000);
+    </script>
+</body>
+</html>
